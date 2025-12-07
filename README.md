@@ -1,6 +1,6 @@
 # RuDo Wealth Expense Splitter Backend
 
-A production-ready backend service similar to Splitwise, built for RuDo Wealth. This system allows users to create groups, add shared expenses, split costs among members, track balances, settle payments, and simplify debts.
+ backend service similar to Splitwise, built for RuDo Wealth. This system allows users to create groups, add shared expenses, split costs among members, track balances, settle payments, and simplify debts.
 
 ## 🚀 Features
 
@@ -193,17 +193,6 @@ src/
 5. Expense Updates: Old balances reversed, new balances calculated
 6. Settlements: Reduce balances but don't delete expense records
 7. Debt Simplification: Greedy algorithm, doesn't modify actual balances
-
-## 🚀 Deployment
-
-### Render Deployment
-1. Push code to GitHub
-2. Create Web Service on Render
-3. Set environment variables in Render dashboard
-4. Deploy
-
-See `render.yaml` for configuration.
-
 ## 📄 License
 
 ISC
