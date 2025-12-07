@@ -1,0 +1,24 @@
+# Render Blueprint for RuDo Wealth Expense Splitter
+# This file can be used to deploy the service on Render
+
+services:
+  - type: web
+    name: rudowealth-backend
+    env: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: API_VERSION
+        value: v1
+      # Add these in Render Dashboard Environment tab:
+      # - MONGODB_URI
+      # - FIREBASE_PROJECT_ID
+      # - FIREBASE_PRIVATE_KEY
+      # - FIREBASE_CLIENT_EMAIL
+      # - FCM_SERVER_KEY (optional)
+
