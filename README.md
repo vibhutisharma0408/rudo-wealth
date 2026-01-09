@@ -1,198 +1,178 @@
 # RuDo Wealth Expense Splitter Backend
 
- backend service similar to Splitwise, built for RuDo Wealth. This system allows users to create groups, add shared expenses, split costs among members, track balances, settle payments, and simplify debts.
+A robust, TypeScript-based backend service for expense splitting, similar to Splitwise. Built with Node.js, Express, PostgreSQL, and Sequelize, featuring Firebase Authentication, automated debt simplification, and comprehensive API documentation.
 
 ## 🚀 Features
 
-- **Firebase Authentication**: Secure user authentication using Firebase ID tokens
-- **Groups Management**: Create groups, add/remove members, view group details
-- **Expense Tracking**: Add expenses with multiple split types (EQUAL, EXACT, PERCENT)
-- **Balance Calculation**: Automatic tracking of who owes whom
-- **Debt Simplification**: Advanced algorithm to minimize transactions for settling debts (MANDATORY)
-- **Settlements**: Record and track payment settlements
-- **Push Notifications**: FCM push notifications for important events (optional)
+- **Authentication**: Secure user authentication via Firebase ID tokens.
+- **Group Management**: Create and manage groups, add/remove members.
+- **Expense Tracking**: Record expenses with flexible split options:
+  - `EQUAL`: Split equally among participants.
+  - `EXACT`: Specify exact amounts for each person.
+  - `PERCENT`: Split by percentage allocation.
+- **Balance Tracking**: Real-time tracking of individual and group balances.
+- **Debt Simplification**: An advanced algorithm to minimize the number of transactions required to settle debts within a group.
+- **Settlements**: Record payments to settle outstanding balances.
+- **Notifications**: Integration with Firebase Cloud Messaging (FCM) for push notifications.
+- **Documentation**: Interactive API documentation via Swagger UI.
+- **Validation**: Strict request validation using Zod.
+- **Security**: Rate limiting, Helmet security headers, and CORS configuration.
+
+## 🛠️ Tech Stack
+
+- **Runtime**: Node.js (>= 18.0.0)
+- **Language**: TypeScript
+- **Framework**: Express.js
+- **Database**: PostgreSQL
+- **ORM**: Sequelize
+- **Authentication**: Firebase Admin SDK
+- **Validation**: Zod
+- **Testing**: Jest & Supertest
+- **Containerization**: Docker & Docker Compose
 
 ## 📋 Prerequisites
 
 - Node.js >= 18.0.0
-- MongoDB (local or MongoDB Atlas)
-- Firebase Project with Authentication enabled
-- Firebase Admin SDK credentials
+- PostgreSQL (Local or Cloud)
+- Firebase Project (for Authentication)
 
-## 🛠️ Quick Setup
+## ⚙️ Setup & Installation
 
-### 1. Install Dependencies
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/vibhutisharma0408/rudo-wealth.git
+cd rudo-wealth
+```
+
+### 2. Install Dependencies
+
 ```bash
 npm install
 ```
 
-### 2. Environment Variables
+### 3. Configure Environment Variables
 
-Create a `.env` file in the root directory:
+Create a `.env` file in the root directory based on `.env.example`:
 
 ```env
 PORT=3000
 NODE_ENV=development
+API_VERSION=v1
 
-MONGODB_URI=your-mongodb-connection-string
+# Database Configuration
+DATABASE_URL=postgres://username:password@localhost:5432/rudowealth
 
-# Firebase Admin SDK (Required)
-FIREBASE_PROJECT_ID=your-firebase-project-id
-FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nYour private key here\n-----END PRIVATE KEY-----\n"
-FIREBASE_CLIENT_EMAIL=firebase-adminsdk-xxxxx@your-project.iam.gserviceaccount.com
+# Firebase Configuration
+# Option 1: Service Account Path (Recommended for local dev)
+# FIREBASE_SERVICE_ACCOUNT_PATH=./service-account.json
 
-# OR use service account JSON file (easier)
-# FIREBASE_SERVICE_ACCOUNT_PATH=./serviceAccountKey.json
+# Option 2: Environment Variables (Recommended for production)
+FIREBASE_PROJECT_ID=your-project-id
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+FIREBASE_CLIENT_EMAIL=your-client-email@your-project.iam.gserviceaccount.com
 
 # Optional
-FCM_SERVER_KEY=
-API_VERSION=v1
+FCM_SERVER_KEY=your-fcm-server-key
 ```
 
-**Required Credentials:**
-- **MongoDB URI**: Get from MongoDB Atlas or use local MongoDB
-- **Firebase Credentials**: Get from Firebase Console > Project Settings > Service Accounts > Generate New Private Key
+### 4. Database Setup
 
-### 3. Run the Application
+Ensure your PostgreSQL server is running and create the database:
+
+```sql
+CREATE DATABASE rudowealth;
+```
+
+_Note: Sequelize will automatically create the necessary tables on the first application run._
+
+### 5. Run the Application
+
+**Development Mode:**
+
 ```bash
+npm run dev
+```
+
+**Production Build:**
+
+```bash
+npm run build
 npm start
 ```
 
-Server will start on `http://localhost:3000`
+**Using Docker:**
 
-## 🔑 Getting Firebase Token for Testing
-
-Use the provided `get-token.html` file:
-1. Open `get-token.html` in your browser
-2. Sign in with Firebase credentials
-3. Copy the token from the textarea
-4. Use in API requests: `Authorization: Bearer <token>`
+```bash
+docker-compose up --build
+```
 
 ## 📚 API Documentation
 
-### Base URL
-```
-http://localhost:3000/api/v1
-```
+Once the server is running, you can access the interactive Swagger API documentation at:
 
-### Authentication
-All protected endpoints require Firebase ID token:
-```
-Authorization: Bearer <firebase-id-token>
-```
+**[http://localhost:3000/api-docs](http://localhost:3000/api-docs)**
 
-### Endpoints
+### Key Endpoints
 
 #### User
+
 - `GET /api/v1/users/me` - Get current user profile
 - `GET /api/v1/users/me/balances` - Get user balances
 - `POST /api/v1/users/me/fcm-token` - Update FCM token
 
 #### Groups
-- `POST /api/v1/groups` - Create group
-- `GET /api/v1/groups` - Get user's groups
+
+- `POST /api/v1/groups` - Create a new group
+- `GET /api/v1/groups` - List user's groups
 - `GET /api/v1/groups/:groupId` - Get group details
-- `POST /api/v1/groups/:groupId/members` - Add member (admin only)
-- `DELETE /api/v1/groups/:groupId/members/:memberId` - Remove member (admin only)
-- `GET /api/v1/groups/:groupId/members` - Get group members
+- `POST /api/v1/groups/:groupId/members` - Add member to group
 
 #### Expenses
-- `POST /api/v1/expenses` - Create expense
-- `GET /api/v1/expenses/group/:groupId` - Get group expenses
-- `GET /api/v1/expenses` - Get user expenses
-- `GET /api/v1/expenses/:expenseId` - Get expense details
-- `PUT /api/v1/expenses/:expenseId` - Update expense (creator/payer only)
-- `DELETE /api/v1/expenses/:expenseId` - Delete expense (creator/payer only)
 
-**Split Types:**
-- `EQUAL`: Split equally among participants
-- `EXACT`: Specify exact amounts (must sum to total)
-- `PERCENT`: Split by percentage (must sum to 100%)
+- `POST /api/v1/expenses` - Create an expense
+- `GET /api/v1/expenses/group/:groupId` - List group expenses
+- `PUT /api/v1/expenses/:expenseId` - Update an expense
 
-#### Balances
-- `GET /api/v1/balances` - Get user balances
-- `GET /api/v1/balances/group/:groupId` - Get group balances
-- `GET /api/v1/balances/simplify?groupId=optional` - Simplify debts (MANDATORY FEATURE)
+#### Balances & Settlements
 
-#### Settlements
-- `POST /api/v1/settlements` - Record settlement
-- `GET /api/v1/settlements/group/:groupId` - Get group settlements
-- `GET /api/v1/settlements` - Get user settlements
+- `GET /api/v1/balances/simplify?groupId=:groupId` - Get simplified debt transactions
+- `POST /api/v1/settlements` - Record a settlement payment
 
-## 📝 Examples
+## 🧪 Testing
 
-### Creating an Expense
+Run the test suite using Jest:
+
 ```bash
-curl -X POST http://localhost:3000/api/v1/expenses \
-  -H "Authorization: Bearer YOUR_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "description": "Dinner",
-    "amount": 1000,
-    "paidBy": "user-id",
-    "splitType": "EQUAL",
-    "participants": [
-      { "userId": "user-id-1" },
-      { "userId": "user-id-2" }
-    ],
-    "groupId": "group-id"
-  }'
+npm test
 ```
 
-### Viewing Balances
-```bash
-curl -X GET http://localhost:3000/api/v1/users/me/balances \
-  -H "Authorization: Bearer YOUR_TOKEN"
-```
+## 🔑 Getting a Firebase Token (For Testing)
 
-### Debt Simplification Output
-```bash
-curl -X GET "http://localhost:3000/api/v1/balances/simplify?groupId=GROUP_ID" \
-  -H "Authorization: Bearer YOUR_TOKEN"
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "transactions": [
-      { "from": "user-1", "to": "user-2", "amount": 250.00 },
-      { "from": "user-3", "to": "user-2", "amount": 150.00 }
-    ],
-    "summary": {
-      "originalTransactions": 6,
-      "simplifiedTransactions": 2,
-      "savings": 4,
-      "totalAmount": 400.00
-    }
-  }
-}
-```
+1.  Open `get-token.html` in your browser.
+2.  Sign in using your Firebase project credentials.
+3.  Copy the ID Token generated.
+4.  Use this token in the `Authorization` header for API requests:
+    ```
+    Authorization: Bearer <your-token>
+    ```
 
 ## 🏗️ Project Structure
 
 ```
 src/
-├── config/          # Database, Firebase, constants
-├── controllers/     # HTTP request handlers
-├── services/        # Business logic
-├── repositories/    # Data access layer
-├── models/          # MongoDB schemas
-├── middleware/      # Auth, error handling
-├── routes/          # API routes
-└── utils/           # Helpers, logger
+├── config/          # Configuration (Env, DB, Firebase, Swagger)
+├── controllers/     # Request handlers
+├── middleware/      # Auth, Validation, Rate Limiting, Error Handling
+├── models/          # Sequelize Models
+├── repositories/    # Data Access Layer
+├── routes/          # Route definitions
+├── services/        # Business Logic
+├── utils/           # Helper functions & Logger
+├── __tests__/       # Test files
+└── server.ts        # Application entry point
 ```
 
-## 📋 Assumptions
-
-1. Currency: Generic currency, amounts stored as numbers
-2. User Creation: Auto-created on first API call with valid Firebase token
-3. Balance Precision: Rounded to 2 decimal places
-4. Group Creator: Automatically admin, cannot be removed
-5. Expense Updates: Old balances reversed, new balances calculated
-6. Settlements: Reduce balances but don't delete expense records
-7. Debt Simplification: Greedy algorithm, doesn't modify actual balances
 ## 📄 License
 
 ISC
